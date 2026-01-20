@@ -1,0 +1,78 @@
+<!-- EduMarket Firebase + Android Ready -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduMarket Firebase</title>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<style>
+body{font-family:Arial;margin:0;background:#f2f2f2}
+header{background:#ff5722;color:#fff;padding:15px;text-align:center}
+.container{padding:20px}
+.card{background:#fff;padding:15px;border-radius:8px;margin-bottom:15px}
+input,button{width:100%;padding:10px;margin:5px 0}
+button{background:#ff5722;color:#fff;border:none;border-radius:5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px}
+</style>
+</head>
+<body>
+<header>
+<h1>EduMarket Firebase</h1>
+<p>Marketplace Online + Android Ready</p>
+</header>
+<div class="container">
+<div id="auth" class="card">
+<h2>Login / Register</h2>
+<input id="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="register()">Register</button>
+<button onclick="login()">Login</button>
+</div>
+<div id="app" style="display:none">
+<div class="card">
+<h2>Tambah Produk</h2>
+<input id="name" placeholder="Nama Produk">
+<input id="price" type="number" placeholder="Harga">
+<button onclick="addProduct()">Tambah</button>
+</div>
+<div id="products" class="grid"></div>
+</div>
+</div>
+<script>
+// 🔥 GANTI DENGAN CONFIG FIREBASE KAMU
+const firebaseConfig = {
+ apiKey: "API_KEY",
+ authDomain: "PROJECT.firebaseapp.com",
+ projectId: "PROJECT_ID"
+};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+const db=firebase.firestore();
+
+function register(){auth.createUserWithEmailAndPassword(email.value,password.value)}
+function login(){auth.signInWithEmailAndPassword(email.value,password.value)}
+
+auth.onAuthStateChanged(u=>{
+ if(u){authDiv.style.display='none';app.style.display='block';loadProducts()}
+});
+
+const authDiv=document.getElementById('auth');
+const app=document.getElementById('app');
+
+function addProduct(){db.collection('products').add({name:name.value,price:price.value})}
+
+function loadProducts(){
+ db.collection('products').onSnapshot(s=>{
+ products.innerHTML='';
+ s.forEach(d=>{
+ let p=d.data();
+ products.innerHTML+=`<div class='card'><h3>${p.name}</h3><p>Rp ${p.price}</p></div>`;
+ });
+ });
+}
+</script>
+</body>
+</html>
